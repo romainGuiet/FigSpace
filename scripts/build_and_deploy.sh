@@ -444,7 +444,12 @@ if [[ -d "$OMERO_PROVIDER_SRC_DIR" ]] \
     rm -rf "$OMERO_PROVIDER_CLASSES_DIR"
     mkdir -p "$OMERO_PROVIDER_CLASSES_DIR"
 
+    # BigDataViewer / imglib2 come from the Fiji jars directory (the OMERO BDV
+    # panel mode compiles against them the same way the BVB provider does).
     omero_compile_cp="$COMPILE_CP:$PROJECT_DIR/target/classes:$omero_ij_jar"
+    if [[ -n "$FIJI_JARS_DIR" && -d "$FIJI_JARS_DIR" ]]; then
+      omero_compile_cp="$omero_compile_cp:$FIJI_JARS_DIR/*"
+    fi
     find "$OMERO_PROVIDER_SRC_DIR" -name "*.java" -type f -print0 \
       | xargs -0 javac -encoding UTF-8 --release 11 -cp "$omero_compile_cp" -d "$OMERO_PROVIDER_CLASSES_DIR"
 

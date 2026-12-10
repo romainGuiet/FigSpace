@@ -348,11 +348,59 @@ built by `scripts/build_and_deploy.sh`.
   plane selection are stored with the panel; re-renders (paste settings,
   split, duplicate, linked views) crop fresh OMERO data at the stored plane.
 
+### BigDataViewer panel mode (huge images)
+
+Whole slides and other very large OMERO images are too big for a Fiji
+ImagePlus — even the virtual hyperstack has to materialize one full XY plane
+per view. The **Use BigDataViewer (huge images)** tickbox in Item Properties
+routes the interactive render through **BigDataViewer** instead. Tile sourcing
+is delegated to the BIOP `bigdataviewer-image-loaders` library (the same
+machinery ABBA uses, installed with the ABBA / BDV-Playground update sites):
+the webclient URL of the image is turned into a multiscale SpimData whose
+raw-pixel store pool streams pyramid tiles over the OMERO Ice gateway.
+
+- The image opens in a BDV window sized to the panel aspect ratio. Only the
+  tiles covering the screen are downloaded, at the zoom-appropriate pyramid
+  level (server pyramid levels are used when present; ABBA's loader can also
+  client-side pyramidize single-level images).
+- **Double-clicking a BDV panel re-opens the viewer at the stored zoom level
+  and position** (the stored crop fills the window), so adjusting a selection
+  continues where the panel left off. New panels open on the whole image.
+- Pan/zoom to the area you want, then press **Enter** — the visible view
+  becomes the panel. **Esc** (or closing the window) cancels.
+- The visible view is re-rendered from OMERO tiles at the pyramid level you
+  were looking at, with the per-channel colors and display windows taken from
+  the BDV display (adjust them with BDV's brightness dialog). No full plane is
+  ever downloaded, whatever the image size. The captured rectangle is trimmed
+  to the panel aspect ratio, so BDV's letterbox margins never end up in the
+  panel.
+- The panel renderer measures the server pyramid levels directly on the pixel
+  store (the ordering of OMERO's resolution-description list has differed
+  between server versions), so the confirmed view and the re-rendered panel
+  always cover the same image region at every zoom.
+- Headless re-renders (paste settings, split channels, linked panels,
+  duplicates) fetch only the stored crop region, at a pyramid level derived
+  from the crop-to-panel ratio.
+- Channels shown/hidden in BDV (checkbox list or number keys) are captured as
+  the panel's active channels; split-channel and copy/paste display settings
+  workflows keep working on BDV panels.
+
+Limitations:
+- The captured selection is the whole visible view (no rotatable viewfinder
+  inside BDV; use the regular OMERO mode for rotated selections).
+- Z/T are fixed to the panel's plane while browsing (WSI images are 2D anyway).
+- Images without server-side pyramid levels synthesize 2x/4x/8x coarse levels
+  client-side; fully zoomed-out views of such images are slower and the OMERO
+  `FindPyramids` command (or OME-Zarr import) is the proper fix.
+
 ### Requirements
 - The **OMERO.imagej** plugin must be installed in Fiji (a jar named
   `omero_ij-*-all.jar` in `Fiji/plugins`). It bundles the OMERO Java gateway
   used by this provider. The build locates it automatically; override with
   `OMERO_IJ_JAR=/path/to/omero_ij-5.8.6-all.jar` if it lives elsewhere.
+- The **BigDataViewer** update site must be installed in Fiji for the BDV
+  panel mode (the build compiles against the Fiji jars directory; the regular
+  OMERO mode works without it).
 
 ### Metadata panels (omero-figure style)
 Set **Content** in Item Properties to render OMERO metadata instead of the
