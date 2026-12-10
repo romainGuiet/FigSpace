@@ -11,5 +11,8 @@ target/
 # OS
 .DS_Store
 
+# Local documentation drafts
+/docs/
+
 # Issue repro material (large example figures/screenshots)
 issues/
