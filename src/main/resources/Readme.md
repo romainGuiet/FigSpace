@@ -309,7 +309,7 @@ src/external-providers/
 - Validate inputs and fail gracefully (avoid throwing uncaught exceptions into UI flow).
 - Preserve backward compatibility for serialized custom property keys where possible.
 
-## OMERO provider (proof of concept)
+## OMERO provider
 
 The `OMERO` panel type loads panel content directly from an OMERO server at
 render time. It is a separate provider jar (`Fig_Space_OmeroProvider.jar`)
@@ -403,7 +403,7 @@ Limitations:
   `omero_ij-*-all.jar` in `Fiji/plugins`). It bundles the OMERO Java gateway
   used by this provider. The build locates it automatically; override with
   `OMERO_IJ_JAR=/path/to/omero_ij-5.8.6-all.jar` if it lives elsewhere.
-- The **BigDataViewer** panel mode needs three update sites on top of the
+- The **BigDataViewer** panel mode needs two update sites on top of the
   OMERO.imagej plugin (Help ▸ Update ▸ Manage update sites, tick them, then
   restart Fiji):
   - **UNIGE-Biochem** (`https://sites.imagej.net/UNIGE-Biochem/`) — provides
@@ -413,11 +413,13 @@ Limitations:
   - **OMERO-5.5-5.6** (`https://sites.imagej.net/OMERO-5.5-5.6/`) — provides
     the ImageJ↔OMERO integration (`imagej-omero`) the BDV loader logs in
     through, with the OMERO gateway libraries it needs.
-  - **BigDataViewer** — the BDV viewer libraries are bundled with current
-    Fiji installs; on older ones also activate the BigDataViewer update site.
-  Without these, the panel falls back to the regular OMERO viewer (the log
-  names the missing dependency; the regular OMERO mode works without any of
-  them).
+  The BigDataViewer libraries themselves are part of current Fiji — they are
+  not an update site, and FigSpace requires a recent Fiji anyway (its
+  Appose-based machinery does not exist in older versions) — so there is
+  nothing else to install for BDV.
+  Without the update sites, the panel falls back to the regular OMERO viewer
+  (the log names the missing dependency; the regular OMERO mode works without
+  any of them).
 
 ### Metadata panels (omero-figure style)
 Set **Content** in Item Properties to render OMERO metadata instead of the
@@ -499,7 +501,7 @@ Image provider. The panel datasource is recorded as
 ### OMERO.imagej vs ImageJ-OMERO
 Two official ImageJ/OMERO integrations exist:
 
-- **OMERO.imagej** (`omero_ij`, used by this POC): ImageJ1-based, maintained by
+- **OMERO.imagej** (`omero_ij`, used by this provider): ImageJ1-based, maintained by
   the OMERO team, no update site. It bundles the OMERO Java gateway, so a
   provider only needs the single `omero_ij-*-all.jar` dependency, and its
   gateway API (`omero.gateway.*`) is a small synchronous client API.
@@ -510,6 +512,5 @@ Two official ImageJ/OMERO integrations exist:
   access to large 5-D data, update-site distribution) but requires installing
   the OMERO update site plus its Ice/OMERO dependencies in Fiji.
 
-If the POC proves useful, migrating the provider to ImageJ-OMERO (or using the
-OMERO.gateway thumbnail service through the update site) is the suggested
-follow-up.
+A suggested follow-up is migrating the provider to ImageJ-OMERO (or using the
+OMERO.gateway thumbnail service through the update site).
