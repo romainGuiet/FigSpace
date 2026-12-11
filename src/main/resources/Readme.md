@@ -359,7 +359,8 @@ ImagePlus — even the virtual hyperstack has to materialize one full XY plane
 per view. The **Use BigDataViewer (huge images)** tickbox in Item Properties
 routes the interactive render through **BigDataViewer** instead. Tile sourcing
 is delegated to the BIOP `bigdataviewer-image-loaders` library (the same
-machinery ABBA uses, installed with the ABBA / BDV-Playground update sites):
+machinery ABBA uses, provided by the **UNIGE-Biochem** update site — see the
+installation requirements below):
 the webclient URL of the image is turned into a multiscale SpimData whose
 raw-pixel store pool streams pyramid tiles over the OMERO Ice gateway.
 
@@ -402,9 +403,21 @@ Limitations:
   `omero_ij-*-all.jar` in `Fiji/plugins`). It bundles the OMERO Java gateway
   used by this provider. The build locates it automatically; override with
   `OMERO_IJ_JAR=/path/to/omero_ij-5.8.6-all.jar` if it lives elsewhere.
-- The **BigDataViewer** update site must be installed in Fiji for the BDV
-  panel mode (the build compiles against the Fiji jars directory; the regular
-  OMERO mode works without it).
+- The **BigDataViewer** panel mode needs three update sites on top of the
+  OMERO.imagej plugin (Help ▸ Update ▸ Manage update sites, tick them, then
+  restart Fiji):
+  - **UNIGE-Biochem** (`https://sites.imagej.net/UNIGE-Biochem/`) — provides
+    the BIOP libraries the BDV tile sourcing is built on
+    (`bigdataviewer-image-loaders`, `ijp-kheops`, BDV-Playground; the same
+    ABBA machinery).
+  - **OMERO-5.5-5.6** (`https://sites.imagej.net/OMERO-5.5-5.6/`) — provides
+    the ImageJ↔OMERO integration (`imagej-omero`) the BDV loader logs in
+    through, with the OMERO gateway libraries it needs.
+  - **BigDataViewer** — the BDV viewer libraries are bundled with current
+    Fiji installs; on older ones also activate the BigDataViewer update site.
+  Without these, the panel falls back to the regular OMERO viewer (the log
+  names the missing dependency; the regular OMERO mode works without any of
+  them).
 
 ### Metadata panels (omero-figure style)
 Set **Content** in Item Properties to render OMERO metadata instead of the
