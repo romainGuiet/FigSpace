@@ -399,27 +399,25 @@ Limitations:
   `FindPyramids` command (or OME-Zarr import) is the proper fix.
 
 ### Requirements
-- The **OMERO.imagej** plugin must be installed in Fiji (a jar named
-  `omero_ij-*-all.jar` in `Fiji/plugins`). It bundles the OMERO Java gateway
-  used by this provider. The build locates it automatically; override with
-  `OMERO_IJ_JAR=/path/to/omero_ij-5.8.6-all.jar` if it lives elsewhere.
-- The **BigDataViewer** panel mode needs two update sites on top of the
-  OMERO.imagej plugin (Help ▸ Update ▸ Manage update sites, tick them, then
-  restart Fiji):
-  - **UNIGE-Biochem** (`https://sites.imagej.net/UNIGE-Biochem/`) — provides
-    the BIOP libraries the BDV tile sourcing is built on
-    (`bigdataviewer-image-loaders`, `ijp-kheops`, BDV-Playground; the same
-    ABBA machinery).
-  - **OMERO-5.5-5.6** (`https://sites.imagej.net/OMERO-5.5-5.6/`) — provides
-    the ImageJ↔OMERO integration (`imagej-omero`) the BDV loader logs in
-    through, with the OMERO gateway libraries it needs.
+- The **OMERO-5.5-5.6** update site must be installed in Fiji for **all**
+  OMERO panels (Help ▸ Update ▸ Manage update sites, tick it, then restart
+  Fiji). It provides the OMERO Java gateway (`omero-gateway`, `omero-blitz`,
+  Ice, … installed in `Fiji/jars`) the provider talks to, together with the
+  ImageJ↔OMERO integration (`imagej-omero`). The legacy OMERO.imagej plugin
+  (`omero_ij-*-all.jar`) is not needed anymore — remove it if it is still
+  installed, so only the update site's gateway is on the classpath.
+- The **BigDataViewer** panel mode additionally needs the **UNIGE-Biochem**
+  update site (`https://sites.imagej.net/UNIGE-Biochem/`), which provides the
+  BIOP libraries the BDV tile sourcing is built on
+  (`bigdataviewer-image-loaders`, `ijp-kheops`, BDV-Playground; the same ABBA
+  machinery).
   The BigDataViewer libraries themselves are part of current Fiji — they are
   not an update site, and FigSpace requires a recent Fiji anyway (its
   Appose-based machinery does not exist in older versions) — so there is
   nothing else to install for BDV.
-  Without the update sites, the panel falls back to the regular OMERO viewer
-  (the log names the missing dependency; the regular OMERO mode works without
-  any of them).
+  Without OMERO-5.5-5.6, OMERO panels cannot render (the error names the
+  missing OMERO class); without UNIGE-Biochem, the BDV tickbox falls back to
+  the regular OMERO viewer (the log names the missing dependency).
 
 ### Metadata panels (omero-figure style)
 Set **Content** in Item Properties to render OMERO metadata instead of the
@@ -501,10 +499,11 @@ Image provider. The panel datasource is recorded as
 ### OMERO.imagej vs ImageJ-OMERO
 Two official ImageJ/OMERO integrations exist:
 
-- **OMERO.imagej** (`omero_ij`, used by this provider): ImageJ1-based, maintained by
-  the OMERO team, no update site. It bundles the OMERO Java gateway, so a
-  provider only needs the single `omero_ij-*-all.jar` dependency, and its
-  gateway API (`omero.gateway.*`) is a small synchronous client API.
+- **OMERO.imagej** (`omero_ij`, legacy): ImageJ1-based, maintained by
+  the OMERO team, no update site. It bundles the OMERO Java gateway, and its
+  gateway API (`omero.gateway.*`) is a small synchronous client API. FigSpace
+  used to require this plugin; the gateway now comes from the OMERO-5.5-5.6
+  update site instead, so the plugin is no longer needed.
 - **ImageJ-OMERO** (`net.imagej:imagej-omero`): ImageJ2-based, maintained by the
   ImageJ team, distributed through the `OMERO-5.x` update sites. It downloads
   complete 5-D images as ImgLib2 `Dataset`s with pixels loaded on demand and
